@@ -99,7 +99,7 @@ services:
     networks: [default, homelab-postgres, legacy-database]
 
   projects-hocuspocus:
-    image: openproject/hocuspocus:17.9.8@sha256:c451d4b4220aa394b9865044a62fcda3388d9cf568bb4b58589e97c7be5bd60a
+    image: openproject/hocuspocus:17.9.9@sha256:0694779114f8d70da2f40a9377487fbf629f742e3f4730b1dd58dd9e00a2c41e
     container_name: projects-hocuspocus
     restart: unless-stopped
     env_file: *openproject-runtime-env
