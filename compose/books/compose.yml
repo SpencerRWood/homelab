@@ -27,7 +27,7 @@ services:
       PUID: "1026"
       PGID: "100"
       TZ: America/New_York
-      DOCKER_MODS: linuxserver/mods:universal-calibre@sha256:e249f43e8ba789d92e7d4abc2d00982ab94a0fb5c326fe7139f10d8601fd3edc
+      DOCKER_MODS: linuxserver/mods:universal-calibre@sha256:abeaf957489a771d921a3bbeab5c868d93fbe2663f536de359e63593279c1754
     volumes:
       - /srv/docker/media-acquisition/config/services/calibre-web:/config
       - /mnt/wood-server-nas/media/books/calibre:/books
