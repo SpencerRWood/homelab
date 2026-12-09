@@ -1,4 +1,4 @@
-FROM codercom/code-server:latest@sha256:4734ff6abeed138471e888e4214acd2f5ccb9ebeb75720554d6b02cc7b9bb29b
+FROM codercom/code-server:latest@sha256:1f1b0f56afa94fff5296af7e691b8590be72642c0723f9a9c4315c2906628baa
 
 USER root
 
