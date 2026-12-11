@@ -94,7 +94,7 @@ services:
 
   prowlarr:
     container_name: prowlarr
-    image: ghcr.io/hotio/prowlarr:latest@sha256:6a1f9759039bff6585f15cae7a72dd059bdfa3e3debda04aff652bf2ecdd135f
+    image: ghcr.io/hotio/prowlarr:latest@sha256:d892ed84d84c44fd2313e273344abae11709758b6cef0ccc9df967ac13eb6778
     environment:
       PUID: "1026"
       PGID: "100"
