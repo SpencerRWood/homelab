@@ -6,7 +6,7 @@ name: media-acquisition
 services:
   calibre:
     container_name: calibre
-    image: lscr.io/linuxserver/calibre:latest@sha256:c70c417326a95bd2c72454c1c50448887af416b45ecc97145a4d7731b7b22612
+    image: lscr.io/linuxserver/calibre:latest@sha256:fe04361904c585c3fed54b2f61ab84278f8142377f869108f7edd4bcf62ad446
     environment:
       PUID: "1026"
       PGID: "100"
@@ -92,7 +92,7 @@ services:
 
   ebook-importer:
     container_name: ebook-importer
-    image: lscr.io/linuxserver/calibre:latest@sha256:c70c417326a95bd2c72454c1c50448887af416b45ecc97145a4d7731b7b22612
+    image: lscr.io/linuxserver/calibre:latest@sha256:fe04361904c585c3fed54b2f61ab84278f8142377f869108f7edd4bcf62ad446
     user: "1026:100"
     environment:
       TZ: America/New_York
