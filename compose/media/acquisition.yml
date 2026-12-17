@@ -8,7 +8,7 @@ name: media-acquisition
 services:
   sonarr:
     container_name: sonarr
-    image: ghcr.io/hotio/sonarr:latest@sha256:5109c2f0b9d085980443c38c636b649e461d5a732cbf954097591d4bf2f8206d
+    image: ghcr.io/hotio/sonarr:latest@sha256:47e387818ddc9066005e3e347aceaa71600d9250e2575a6ea3eac0128b50157e
     environment:
       PUID: "1026"
       PGID: "100"
@@ -36,7 +36,7 @@ services:
 
   radarr:
     container_name: radarr
-    image: ghcr.io/hotio/radarr:latest@sha256:58ab6945ec7fff65be992efac57ba66c651ebe670a74a5f732633a894ed93db6
+    image: ghcr.io/hotio/radarr:latest@sha256:984ef3c56b2a25b439b47dd79bae6da43766357f4f3d8a72fe2ab5dc256ad93b
     environment:
       PUID: "1026"
       PGID: "100"
@@ -94,7 +94,7 @@ services:
 
   prowlarr:
     container_name: prowlarr
-    image: ghcr.io/hotio/prowlarr:latest@sha256:c178774008e480b4f6b0386062abee0ac1527d5602caf9b97dad2ec0891684ef
+    image: ghcr.io/hotio/prowlarr:latest@sha256:319ddac4359bc03491cf3f602433b08b6f6310298300900ee8537a67f7f5bb95
     environment:
       PUID: "1026"
       PGID: "100"
