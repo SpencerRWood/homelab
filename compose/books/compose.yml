@@ -6,7 +6,7 @@ name: media-acquisition
 services:
   calibre:
     container_name: calibre
-    image: lscr.io/linuxserver/calibre:latest@sha256:fe04361904c585c3fed54b2f61ab84278f8142377f869108f7edd4bcf62ad446
+    image: lscr.io/linuxserver/calibre:latest@sha256:dc3f07af6c3e015b8e7a81355aa03de6c9041cd0d35548d123d454a8f9ac9d7a
     environment:
       PUID: "1026"
       PGID: "100"
@@ -27,7 +27,7 @@ services:
       PUID: "1026"
       PGID: "100"
       TZ: America/New_York
-      DOCKER_MODS: linuxserver/mods:universal-calibre@sha256:abeaf957489a771d921a3bbeab5c868d93fbe2663f536de359e63593279c1754
+      DOCKER_MODS: linuxserver/mods:universal-calibre@sha256:ce8b4840c0c638f716a1c69a4748fe54bf42c2fa6a38e52856b849cc4d9b3f14
     volumes:
       - /srv/docker/media-acquisition/config/services/calibre-web:/config
       - /mnt/wood-server-nas/media/books/calibre:/books
@@ -92,7 +92,7 @@ services:
 
   ebook-importer:
     container_name: ebook-importer
-    image: lscr.io/linuxserver/calibre:latest@sha256:fe04361904c585c3fed54b2f61ab84278f8142377f869108f7edd4bcf62ad446
+    image: lscr.io/linuxserver/calibre:latest@sha256:dc3f07af6c3e015b8e7a81355aa03de6c9041cd0d35548d123d454a8f9ac9d7a
     user: "1026:100"
     environment:
       TZ: America/New_York
