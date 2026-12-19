@@ -12,7 +12,7 @@ services:
       - vikunja_files:/files
 
   vikunja:
-    image: vikunja/vikunja:${VIKUNJA_IMAGE_TAG:-latest@sha256:f7dc8428d10aef17f3075886d3c1c022f566ec456f88985f02c137f4fc534576}
+    image: vikunja/vikunja:${VIKUNJA_IMAGE_TAG:-latest@sha256:16a1048ae97df4a591b5f58e7481445c96a1fbc66bf63c0d76533259612f200a}
     container_name: vikunja
     restart: unless-stopped
     env_file:
