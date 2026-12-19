@@ -19,7 +19,7 @@ x-app-environment: &app-environment
 
 services:
   projects-cache:
-    image: memcached:1.6@sha256:b02e0cc07fc3d07f3bb8649e1639ccd42abe22bf469f12f7bf17b6ae20eb4e0c
+    image: memcached:1.6@sha256:fce598f726146a40c2861443dc3d2f712a8299a6974bf9e0a35e17e31f5ae07d
     container_name: projects-cache
     restart: unless-stopped
 
