@@ -14,6 +14,9 @@ homelab_deployment_uid: null
 homelab_deployment_gid: null
 homelab_beelink_lan_address: null
 
+homelab_infisical_bootstrap_host: dev-infisical.woodhost.cloud
+homelab_infisical_bootstrap_address: "192.168.1.21"
+
 homelab_nas_hostname: null
 homelab_nas_address: "192.168.1.10"
 

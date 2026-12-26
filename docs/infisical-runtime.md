@@ -12,6 +12,9 @@ The credential lives only at
 `/srv/homelab/secrets/bootstrap/infisical-homelab.json` on the Beelink. It has
 root:root ownership and mode `0600`, inside a root:root `0700` directory. The
 file contains only the API URL, project ID, client ID, and client secret.
+The homelab playbook resolves the bootstrap hostname to edge Caddy on the
+Beelink itself before fetching secrets. The hostname and HTTPS validation are
+preserved, and the server can bootstrap even when its public route is denied.
 
 One `resolve-infisical-env` command accepts an environment, path, output file,
 and required keys. It validates all required values, writes only those keys to
