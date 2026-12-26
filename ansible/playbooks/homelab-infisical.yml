@@ -26,6 +26,13 @@
           - deployer_credential.stat.pw_name == 'root'
           - deployer_credential.stat.gr_name == 'root'
           - deployer_credential.stat.mode == '0600'
+    - name: Resolve the Infisical bootstrap hostname through local HTTPS
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        regexp: '^\S+\s+\S+\s+# homelab Infisical bootstrap$'
+        line: >-
+          {{ homelab_infisical_bootstrap_address }}
+          {{ homelab_infisical_bootstrap_host }} # homelab Infisical bootstrap
     - name: Create resolver configuration directory
       ansible.builtin.file:
         path: /etc/homelab
@@ -81,7 +88,9 @@
               item.value.environment, '--path', item.value.path, '--output',
               item.value.output] +
               (item.value.required_keys |
-              map('regex_replace', '^', '--require=') | list) }}
+              map('regex_replace', '^', '--require=') | list) +
+              (item.value.optional_ipv4_host_keys | default([]) |
+              map('regex_replace', '^', '--optional-ipv4-host=') | list) }}
       loop: "{{ infisical_runtime_services | dict2items }}"
       when: infisical_refresh_all | default(false) | bool
       no_log: true

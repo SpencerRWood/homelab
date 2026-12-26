@@ -12,6 +12,9 @@ The credential lives only at
 `/srv/homelab/secrets/bootstrap/infisical-homelab.json` on the Beelink. It has
 root:root ownership and mode `0600`, inside a root:root `0700` directory. The
 file contains only the API URL, project ID, client ID, and client secret.
+The homelab playbook resolves the bootstrap hostname to edge Caddy on the
+Beelink itself before fetching secrets. The hostname and HTTPS validation are
+preserved, and the server can bootstrap even when its public route is denied.
 
 One `resolve-infisical-env` command accepts an environment, path, output file,
 and required keys. It validates all required values, writes only those keys to
@@ -22,6 +25,12 @@ Errors are sanitized. The required keys and Compose services are declared in
 reconciles only the declared application services. The
 `homelab-infisical@.service` template runs this command at boot; the canonical
 Ansible playbook refreshes all declared runtime files before Compose checks.
+
+The `/caddy` path can also provide `DEV_INFISICAL_HOME_WAN_CIDR` for the dev
+Infisical HTTPS route. Set it to the home WAN IPv4 address as a single `/32`.
+The resolver omits the variable when the key is absent. A malformed value
+fails resolution and preserves the active runtime file. Reconcile Caddy after
+changing the value so its container receives the updated environment.
 
 To deploy an individual migrated service from this checkout, run the
 `ansible/playbooks/homelab-infisical.yml` playbook with
