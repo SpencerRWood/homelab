@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Resolve a single Infisical folder into a protected Compose env file."""
 import argparse
+import ipaddress
 import json
 import os
 import pathlib
@@ -30,6 +31,11 @@ def resolve(args):
         raise ValueError('invalid path')
     if not args.require or len(set(args.require)) != len(args.require) or any(not re.fullmatch(r'[A-Z][A-Z0-9_]*', k) for k in args.require):
         raise ValueError('invalid required keys')
+    optional_keys = set(args.optional_ipv4_host)
+    if (len(optional_keys) != len(args.optional_ipv4_host)
+            or optional_keys.intersection(args.require)
+            or any(not re.fullmatch(r'[A-Z][A-Z0-9_]*', key) for key in optional_keys)):
+        raise ValueError('invalid optional IPv4 host keys')
     output = pathlib.Path(args.output)
     if output.parent != RUNTIME_ROOT or output.suffix != '.env' or not re.fullmatch(r'[a-z][a-z0-9-]*\.env', output.name):
         raise ValueError('invalid output path')
@@ -79,8 +85,14 @@ def resolve(args):
             values[key]=value
         if not set(args.require).issubset(values):
             raise ValueError('required secret missing')
+        present_optional_keys = optional_keys.intersection(values)
+        for key in present_optional_keys:
+            value = values[key]
+            if str(ipaddress.IPv4Address(value.removesuffix('/32'))) + '/32' != value:
+                raise ValueError('invalid optional IPv4 host CIDR')
         if output.exists():protected(output)
-        payload=''.join(key+'='+values[key]+'\n' for key in sorted(args.require))
+        selected_keys = set(args.require) | present_optional_keys
+        payload=''.join(key+'='+values[key]+'\n' for key in sorted(selected_keys))
         if output.exists() and output.read_text()==payload:
             print('Infisical runtime environment already current')
             return
@@ -103,6 +115,7 @@ if __name__ == '__main__':
     parser.add_argument('--path',required=True)
     parser.add_argument('--output',required=True)
     parser.add_argument('--require',action='append',required=True)
+    parser.add_argument('--optional-ipv4-host', action='append', default=[])
     try:resolve(parser.parse_args())
     except Exception:
         print('Infisical resolution failed; existing runtime file preserved',file=sys.stderr)

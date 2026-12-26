@@ -53,6 +53,7 @@ infisical_runtime_services:
     path: /caddy
     output: /srv/homelab/secrets/runtime/caddy.env
     required_keys: [CLOUDFLARE_API_TOKEN]
+    optional_ipv4_host_keys: [DEV_INFISICAL_HOME_WAN_CIDR]
     compose_file: /srv/homelab/compose/platform/caddy/compose.yml
     compose_services: [caddy]
   vaultwarden:

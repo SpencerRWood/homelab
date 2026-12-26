@@ -81,7 +81,9 @@
               item.value.environment, '--path', item.value.path, '--output',
               item.value.output] +
               (item.value.required_keys |
-              map('regex_replace', '^', '--require=') | list) }}
+              map('regex_replace', '^', '--require=') | list) +
+              (item.value.optional_ipv4_host_keys | default([]) |
+              map('regex_replace', '^', '--optional-ipv4-host=') | list) }}
       loop: "{{ infisical_runtime_services | dict2items }}"
       when: infisical_refresh_all | default(false) | bool
       no_log: true

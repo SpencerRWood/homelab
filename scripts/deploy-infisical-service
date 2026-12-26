@@ -17,6 +17,8 @@ def run():
     item=data[name]
     args=['/usr/local/sbin/resolve-infisical-env','--environment',item['environment'],'--path',item['path'],'--output',item['output']]
     for key in item['required_keys']:args.extend(['--require',key])
+    for key in item.get('optional_ipv4_host_keys', []):
+        args.extend(['--optional-ipv4-host', key])
     subprocess.run(args,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)
     base=['docker','compose','--env-file','/srv/homelab/secrets/homelab.env','-f',item['compose_file']]
     subprocess.run(base+['config','--quiet'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)

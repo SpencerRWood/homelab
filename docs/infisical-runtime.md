@@ -23,6 +23,12 @@ reconciles only the declared application services. The
 `homelab-infisical@.service` template runs this command at boot; the canonical
 Ansible playbook refreshes all declared runtime files before Compose checks.
 
+The `/caddy` path can also provide `DEV_INFISICAL_HOME_WAN_CIDR` for the dev
+Infisical HTTPS route. Set it to the home WAN IPv4 address as a single `/32`.
+The resolver omits the variable when the key is absent. A malformed value
+fails resolution and preserves the active runtime file. Reconcile Caddy after
+changing the value so its container receives the updated environment.
+
 To deploy an individual migrated service from this checkout, run the
 `ansible/playbooks/homelab-infisical.yml` playbook with
 `infisical_selected_services` set to that service. The playbook retains the
