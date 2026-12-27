@@ -1,0 +1,222 @@
+---
+- name: Reconcile Beelink edge Caddy access policy
+  hosts: homelab
+  become: true
+  gather_facts: false
+  vars:
+    caddy_config_dir: /srv/docker/proxy/config
+    caddy_source_dir: "{{ playbook_dir }}/../../compose/platform/caddy/edge"
+    caddy_ingress_sites: /etc/caddy/sites
+    caddy_managed_sites:
+      - media-acquisition.caddy
+      - private.caddy
+      - projects.caddy
+    caddy_managed_files:
+      - Caddyfile
+      - sites/media-acquisition.caddy
+      - sites/private.caddy
+      - sites/projects.caddy
+  tasks:
+    - name: Preview the managed Caddyfile
+      ansible.builtin.template:
+        src: "{{ caddy_source_dir }}/Caddyfile.j2"
+        dest: "{{ caddy_config_dir }}/Caddyfile"
+        owner: root
+        group: root
+        mode: '0644'
+      when: ansible_check_mode
+
+    - name: Preview the managed Caddy site fragments
+      ansible.builtin.copy:
+        src: "{{ caddy_source_dir }}/sites/{{ item }}"
+        dest: "{{ caddy_config_dir }}/sites/{{ item }}"
+        owner: root
+        group: root
+        mode: '0644'
+      loop: "{{ caddy_managed_sites }}"
+      when: ansible_check_mode
+
+    - name: Stage, validate, and activate the edge policy
+      when: not ansible_check_mode
+      block:
+        - name: Create protected staging outside the import glob
+          ansible.builtin.tempfile:
+            state: directory
+            path: "{{ caddy_config_dir }}/sites"
+            prefix: .edge-ingress-
+          register: caddy_stage
+
+        - name: Create isolated site and rollback directories
+          ansible.builtin.file:
+            path: "{{ caddy_stage.path }}/{{ item }}"
+            state: directory
+            owner: root
+            group: root
+            mode: '0700'
+          loop: [sites, previous]
+
+        - name: Discover active Caddy site files
+          ansible.builtin.find:
+            paths: "{{ caddy_config_dir }}/sites"
+            patterns: '*.caddy'
+            file_type: file
+          register: caddy_active_sites
+
+        - name: Stage existing routes from all service owners
+          ansible.builtin.copy:
+            src: "{{ item.path }}"
+            dest: "{{ caddy_stage.path }}/sites/{{ item.path | basename }}"
+            remote_src: true
+            mode: preserve
+          loop: "{{ caddy_active_sites.files }}"
+          loop_control:
+            label: "{{ item.path | basename }}"
+
+        - name: Overlay the managed site changes in the staging directory
+          ansible.builtin.copy:
+            src: "{{ caddy_source_dir }}/sites/{{ item }}"
+            dest: "{{ caddy_stage.path }}/sites/{{ item }}"
+            mode: '0644'
+          loop: "{{ caddy_managed_sites }}"
+
+        - name: Render the candidate Caddyfile against the staged sites
+          ansible.builtin.template:
+            src: "{{ caddy_source_dir }}/Caddyfile.j2"
+            dest: "{{ caddy_stage.path }}/Caddyfile"
+            mode: '0644'
+          vars:
+            caddy_ingress_sites: >-
+              /etc/caddy/sites/{{ caddy_stage.path | basename }}/sites
+
+        - name: Validate the staged policy with the running Caddy build
+          ansible.builtin.command:
+            argv:
+              - docker
+              - exec
+              - caddy
+              - sh
+              - -ec
+              - >-
+                test -n "$DEV_INFISICAL_HOME_WAN_CIDR";
+                exec caddy validate --adapter caddyfile --config "$1"
+              - validate-edge-policy
+              - "/etc/caddy/sites/{{ caddy_stage.path | basename }}/Caddyfile"
+          changed_when: false
+          no_log: true
+
+        - name: Retain the exact previous files for rollback
+          ansible.builtin.copy:
+            src: "{{ caddy_config_dir }}/{{ item }}"
+            dest: "{{ caddy_stage.path }}/previous/{{ item | basename }}"
+            remote_src: true
+            mode: preserve
+          loop: "{{ caddy_managed_files }}"
+
+        - name: Retain backups until activation or recovery is verified
+          ansible.builtin.set_fact:
+            caddy_preserve_recovery_files: true
+
+        - name: Install and verify the managed policy with recovery on failure
+          block:
+            - name: Install the canonical Caddyfile
+              ansible.builtin.template:
+                src: "{{ caddy_source_dir }}/Caddyfile.j2"
+                dest: "{{ caddy_config_dir }}/Caddyfile"
+                owner: root
+                group: root
+                mode: '0644'
+              register: caddy_root_update
+
+            - name: Install the managed Caddy site fragments
+              ansible.builtin.copy:
+                src: "{{ caddy_source_dir }}/sites/{{ item }}"
+                dest: "{{ caddy_config_dir }}/sites/{{ item }}"
+                owner: root
+                group: root
+                mode: '0644'
+              loop: "{{ caddy_managed_sites }}"
+              register: caddy_site_update
+
+            - name: Reconcile Caddy and refresh the single-file bind mount
+              ansible.builtin.command:
+                argv:
+                  - /usr/local/sbin/deploy-infisical-service
+                  - caddy
+                  - --recreate
+              changed_when: true
+              no_log: true
+              when: caddy_root_update.changed or caddy_site_update.changed
+
+            - name: Verify local Infisical HTTPS after reconciliation
+              ansible.builtin.uri:
+                url: https://dev-infisical.woodhost.cloud/
+                status_code: 200
+                timeout: 5
+                use_proxy: false
+              register: caddy_ingress_health
+              until: caddy_ingress_health is succeeded
+              retries: 12
+              delay: 3
+
+            - name: Release the verified activation backup
+              ansible.builtin.set_fact:
+                caddy_preserve_recovery_files: false
+
+          rescue:
+            - name: Restore the previous Caddy configuration files
+              ansible.builtin.copy:
+                src: "{{ caddy_stage.path }}/previous/{{ item | basename }}"
+                dest: "{{ caddy_config_dir }}/{{ item }}"
+                remote_src: true
+                mode: preserve
+              loop: "{{ caddy_managed_files }}"
+
+            - name: Recreate Caddy with the prior configuration
+              ansible.builtin.command:
+                argv:
+                  - docker
+                  - compose
+                  - --env-file
+                  - /srv/homelab/secrets/homelab.env
+                  - -f
+                  - /srv/homelab/compose/platform/caddy/compose.yml
+                  - up
+                  - -d
+                  - --no-deps
+                  - --force-recreate
+                  - caddy
+              changed_when: true
+              no_log: true
+
+            - name: Verify local Infisical HTTPS after restoration
+              ansible.builtin.uri:
+                url: https://dev-infisical.woodhost.cloud/
+                status_code: 200
+                timeout: 5
+                use_proxy: false
+              register: caddy_recovery_health
+              until: caddy_recovery_health is succeeded
+              retries: 12
+              delay: 3
+
+            - name: Release the verified recovery backup
+              ansible.builtin.set_fact:
+                caddy_preserve_recovery_files: false
+
+            - name: Report failed activation after restoring the prior files
+              ansible.builtin.fail:
+                msg: >-
+                  Caddy verification failed. The previous policy was restored.
+
+      always:
+        - name: Remove the protected staging directory
+          ansible.builtin.file:
+            path: "{{ caddy_stage.path }}"
+            state: absent
+          when:
+            - caddy_stage.path is defined
+            - not (caddy_preserve_recovery_files | default(false))
+        - name: Report protected backups if recovery needs attention
+          ansible.builtin.debug:
+            msg: "Protected Caddy backup retained under {{ caddy_stage.path }}."
+          when: caddy_preserve_recovery_files | default(false)
