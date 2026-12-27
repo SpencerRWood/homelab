@@ -104,8 +104,9 @@ Neither a successful Ansible run nor an existing file establishes readiness.
 The consumer's existing preflight interface verifies the current recovery group
 against `recovery/backup-policy.yml`: consumer/environment, declared timestamps,
 freshness, required coverage, size, format and checksums. Missing, stale, corrupt
-or incomplete backups fail readiness. Routine deployment uses the same current
-group and validation contract; it no longer accepts the migration-era manifest.
+or incomplete backups fail readiness. Routine deployment validates the current
+group's origin, timestamps, coverage and integrity. Backup age is enforced by
+recovery readiness checks.
 
 The operational weekly interface uses `--real-backups`. The unflagged command
 continues to test local fixtures for development only. Real verification copies

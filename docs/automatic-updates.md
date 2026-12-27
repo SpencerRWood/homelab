@@ -62,10 +62,11 @@ reconciler. Checking the target is an automated workflow step, not an approval
 prompt. Recovery uses the same retained-image transaction in both modes. Merge
 authorization does not make schema downgrades safe.
 
-Automatic deployment checks the protected current-release metadata, fresh active
-cluster backup, media mounts and effective pinned image references. It copies
-only affected definitions through Ansible, retains old local image IDs, and
-recreates affected running services individually with `--no-deps --no-build`.
+Automatic deployment checks the protected current-release metadata, active
+cluster backup integrity and coverage, media mounts and effective pinned image
+references. It copies only affected definitions through Ansible, retains old
+local image IDs, and recreates affected running services individually with
+`--no-deps --no-build`.
 The explicit `disabled_containers` policy preserves staged code-server and logging
 services without starting or verifying them as active workloads. Unexpectedly
 running disabled services and other stopped affected services block deployment.
@@ -91,9 +92,9 @@ even when the application image is unchanged. The reconciler supports only the
 tracked `code-server-init` and `vikunja-init` ownership commands and pinned BusyBox
 images. It snapshots the actual previous canonical definitions before copying,
 then verifies the applied file contents against the prepared transaction.
-For active consumers it checks the fresh recovery backup, retains the old image,
-runs the helper alone with no dependencies, and verifies its exact image,
-successful exit and unchanged consumer health. A disabled consumer receives the
+For active consumers it validates the recovery backup's integrity and coverage,
+retains the old image, runs the helper alone with no dependencies, and verifies
+its exact image, successful exit and unchanged consumer health. A disabled consumer receives the
 configuration update with helper execution explicitly deferred in the transaction;
 neither the consumer nor its helper is started. Updating an application image and
 its permission helper together requires separate deployments.

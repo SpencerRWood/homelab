@@ -335,7 +335,7 @@ class RoutineRuntimeTests(unittest.TestCase):
                     RUNTIME.plan(True)
                 compose.assert_not_called()
 
-    def test_backup_integrity_freshness_and_active_cluster_coverage(self):
+    def test_deployment_accepts_stale_backups_with_integrity_and_active_cluster_coverage(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             group = root / 'completed'
@@ -376,12 +376,18 @@ class RoutineRuntimeTests(unittest.TestCase):
             manifest.write_text(json.dumps(record))
             pointer = root / 'current.json'
             pointer.write_text(json.dumps({'schema_version': 1, 'manifest': 'completed/manifest.json'}))
-            RUNTIME.backup_gate(pointer, now, policy_file)
-            for changes in ({'consumer': 'infrastructure'}, {'required_sources': ['openproject', 'other']},
-                            {'artifacts': entries[1:]}, {'completed_at': (now - datetime.timedelta(days=2)).isoformat()}):
+            deployment_time = now + datetime.timedelta(days=2)
+            RUNTIME.backup_gate(pointer, deployment_time, policy_file)
+            for changes, reason in (
+                ({'consumer': 'infrastructure'}, 'backup_origin_mismatch'),
+                ({'required_sources': ['openproject', 'other']}, 'backup_group_incomplete'),
+                ({'artifacts': entries[1:]}, 'backup_group_incomplete'),
+                ({'completed_at': (deployment_time + datetime.timedelta(days=1)).isoformat()}, 'backup_stale'),
+                ({'artifacts': [entries[0] | {'sha256': '0' * 64}, *entries[1:]]}, 'backup_checksum_mismatch'),
+            ):
                 manifest.write_text(json.dumps(record | changes))
-                with self.assertRaises(ValueError):
-                    RUNTIME.backup_gate(pointer, now, policy_file)
+                with self.assertRaisesRegex(ValueError, reason):
+                    RUNTIME.backup_gate(pointer, deployment_time, policy_file)
 
     def test_image_health_restart_policy_and_mount_identity_are_enforced(self):
         row = self.transaction()['services'][0] | {'expected_id': 'new'}

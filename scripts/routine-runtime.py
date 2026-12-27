@@ -39,9 +39,7 @@ def json_command(*args):
 def backup_gate(path=None, now=None, policy_file=None):
     reader = runpy.run_path(str(ROOT / 'scripts/recovery_manifest.py'))
     policy = reader['load_policy'](policy_file or ROOT / 'recovery/backup-policy.yml')
-    policy['max_age_seconds'] = min(policy['max_age_seconds'], POLICY['backup_max_age_seconds'])
-    reader = runpy.run_path(str(ROOT / 'scripts/recovery_manifest.py'))
-    reader['validate'](path or POLICY['backup_manifest'], policy, now)
+    reader['validate'](path or POLICY['backup_manifest'], policy, now, require_freshness=False)
 
 
 def semver(label):
