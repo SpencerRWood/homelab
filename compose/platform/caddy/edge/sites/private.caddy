@@ -1,0 +1,26 @@
+vault.woodhost.cloud {
+	import cloudflare_tls
+	import security_headers
+	import admin_ip_allowlist
+
+	encode zstd gzip
+	reverse_proxy vaultwarden:80
+}
+
+auth.woodhost.cloud {
+	import cloudflare_tls
+	import security_headers
+	import admin_ip_allowlist
+
+	encode zstd gzip
+	reverse_proxy keycloak:8080
+}
+
+secrets.woodhost.cloud {
+	import cloudflare_tls
+	import security_headers
+	import admin_ip_allowlist
+
+	encode zstd gzip
+	reverse_proxy wood-data-infisical:8080
+}

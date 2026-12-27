@@ -1,0 +1,63 @@
+books.woodhost.cloud {
+	import cloudflare_tls
+	import security_headers
+	import admin_ip_allowlist
+
+	encode zstd gzip
+	reverse_proxy bookshelf-ebooks:8787
+}
+
+# These applications also enforce their own user authentication.
+calibre.woodhost.cloud {
+	import cloudflare_tls
+	import security_headers
+	import admin_ip_allowlist
+
+	encode zstd gzip
+	reverse_proxy calibre-web:8083
+}
+
+audiobooks.woodhost.cloud {
+	import cloudflare_tls
+	import security_headers
+	import admin_ip_allowlist
+
+	encode zstd gzip
+	reverse_proxy audiobookshelf:80
+}
+
+radarr.woodhost.cloud {
+	import cloudflare_tls
+	import security_headers
+	import admin_ip_allowlist
+
+	encode zstd gzip
+	reverse_proxy radarr:7878
+}
+
+sonarr.woodhost.cloud {
+	import cloudflare_tls
+	import security_headers
+	import admin_ip_allowlist
+
+	encode zstd gzip
+	reverse_proxy sonarr:8989
+}
+
+prowlarr.woodhost.cloud {
+	import cloudflare_tls
+	import security_headers
+	import admin_ip_allowlist
+
+	encode zstd gzip
+	reverse_proxy prowlarr:9696
+}
+
+sabnzbd.woodhost.cloud {
+	import cloudflare_tls
+	import security_headers
+	import admin_ip_allowlist
+
+	encode zstd gzip
+	reverse_proxy sabnzbd:8080
+}

@@ -1,0 +1,12 @@
+projects.woodhost.cloud {
+	import cloudflare_tls
+	import security_headers
+	encode zstd gzip
+
+	route {
+		import admin_ip_allowlist
+
+		reverse_proxy /hocuspocus* projects-hocuspocus:1234
+		reverse_proxy projects-web:8080
+	}
+}
