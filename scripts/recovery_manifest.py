@@ -73,7 +73,7 @@ def regular(path):
         raise InvalidBackup('backup_artifact_empty')
 
 
-def validate(pointer, policy, now=None):
+def validate(pointer, policy, now=None, *, require_freshness=True):
     """Trust the repository policy, never a producer's self-declared coverage."""
     now = now or dt.datetime.now(dt.timezone.utc)
     pointer = Path(pointer)
@@ -98,13 +98,13 @@ def validate(pointer, policy, now=None):
             or manifest['recovery_group'] != relative.parts[0]):
         raise InvalidBackup('backup_origin_mismatch')
     completed = instant(manifest['completed_at'])
-    if not 0 <= (now - completed).total_seconds() <= min(policy['max_age_seconds'], manifest['max_age_seconds']):
+    maximum_age = min(policy['max_age_seconds'], manifest['max_age_seconds'])
+    if completed > now or (require_freshness and (now - completed).total_seconds() > maximum_age):
         raise InvalidBackup('backup_stale')
     created = instant(manifest['created_at'])
     if created > completed:
         raise InvalidBackup('backup_completion_invalid')
-    maximum_age = min(policy['max_age_seconds'], manifest['max_age_seconds'])
-    if not 0 <= (now - created).total_seconds() <= maximum_age:
+    if require_freshness and (now - created).total_seconds() > maximum_age:
         raise InvalidBackup('backup_source_stale')
     entries = manifest['artifacts']
     sources = [entry['source'] for entry in entries]
@@ -162,9 +162,10 @@ def validate(pointer, policy, now=None):
             with artifact.open('rb') as stream:
                 if stream.read(22) != b'age-encryption.org/v1\n':
                     raise InvalidBackup('backup_encryption_format_mismatch')
-        if not created <= instant(entry['created_at']) <= instant(entry['completed_at']) <= completed:
+        artifact_created = instant(entry['created_at'])
+        if not created <= artifact_created <= instant(entry['completed_at']) <= completed:
             raise InvalidBackup('backup_artifact_timestamp_invalid')
-        if not 0 <= (now - instant(entry['created_at'])).total_seconds() <= maximum_age:
+        if require_freshness and (now - artifact_created).total_seconds() > maximum_age:
             raise InvalidBackup('backup_source_stale')
         if base_format == 'postgres-custom':
             if entry['recovery_prerequisites']['roles_artifact'] not in names:
